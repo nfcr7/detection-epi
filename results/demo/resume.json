@@ -1,0 +1,18 @@
+{
+  "frames": 439,
+  "input_fps": 30.0,
+  "processing_fps": 7.5868735998492784,
+  "wall_time_s": 57.86309659999097,
+  "mean_detection_ms": 53.57796605835522,
+  "mean_classification_ms": 31.363817541631988,
+  "writer_backend": "pyav-h264",
+  "output": "C:\\Users\\hp\\Projet11_PPE\\results\\demo\\video_annotee_thevideo.mp4",
+  "models": {
+    "detecteur": "fine-tune SH17 (OpenVINO) (yolo_person_openvino_model, intel:gpu)",
+    "classifieur": "MobileNetV3-Small entraine",
+    "seuils": "calibres (validation)",
+    "pret": true
+  },
+  "zone": "Batiment A - Production",
+  "zones_split": true
+}

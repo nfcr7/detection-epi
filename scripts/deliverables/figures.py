@@ -91,9 +91,9 @@ def zone_bars(r: Results, path: Path) -> Path | None:
         ax.barh(z["zone"], z[col], left=left, color=STATUS[key], label=lab, edgecolor="white", linewidth=1.5)
         left = [a + b for a, b in zip(left, z[col])]
     ax.set_xlabel("Personnes suivies (uniques)")
-    ax.legend(fontsize=7, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(.45, 1.28))
+    fig.legend(*ax.get_legend_handles_labels(), fontsize=7, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.0))
     ax.grid(axis="y", visible=False)
-    fig.tight_layout(); fig.savefig(path, dpi=220); plt.close(fig)
+    fig.tight_layout(rect=(0, 0, 1, 0.88)); fig.savefig(path, dpi=220); plt.close(fig)
     return path
 
 

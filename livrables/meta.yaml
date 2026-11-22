@@ -6,3 +6,5 @@ formation: "Master Data Science & Intelligence Artificielle"
 etablissement: "Établissement (à compléter)"
 encadrant: "Encadrant (à compléter)"
 annee: "2025-2026"
+# Observation visuelle (humaine) de la vidéo de démonstration, affichée telle quelle dans le rapport et les slides.
+observation_demo: "Observation visuelle : les deux personnes portent casque et gilet. Le gilet jaune est reconnu, le gilet orange ne l'est pas (P(gilet) moyenne 0,06) : fausse alerte « gilet manquant », cohérente avec le F1 gilet modeste et la rareté des gilets dans SH17."

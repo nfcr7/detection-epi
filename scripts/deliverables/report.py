@@ -322,12 +322,14 @@ def build(r: Results, figs: dict, out_docx: Path, scale: float = 1.0) -> Path:
         p = d["persons"].head(6)
         rows = [["ID", "Zone", "Durée (s)", "Statut final", "% non conf.", "P(casque)", "P(gilet)", "EPI manquants", "Alertes"]]
         for _, row in p.iterrows():
-            rows.append([str(row.track_id), str(row.zone)[:22], f(float(row.last_seen_s - row.first_seen_s), 1),
+            rows.append([str(row.track_id), str(row.zone)[:28], f(float(row.last_seen_s - row.first_seen_s), 1),
                          str(row.statut_final).replace("_", " ").lower(), f(float(row.pct_non_conforme), 1),
                          f(row.helmet_p_moy, 2), f(row.vest_p_moy, 2), str(row.epi_manquants or "—"), str(row.alertes)])
         _table(doc, rows, [0.9, 3.6, 1.6, 2.4, 1.7, 1.6, 1.5, 2.3, 1.3], size=8)
         _para(doc, f"Extrait du tableau de conformité ({len(d['persons'])} personnes uniques, {len(d['events'])} alertes "
                    "dédupliquées ; fichier complet dans livrables/).", 8.5, italic=True, color=MUTED)
+        if r.meta.get("observation_demo"):
+            _para(doc, f"**{r.meta['observation_demo']}**", 9)
     _h(doc, "9. Limites")
     _bullets(doc, [
         "Labels « porté » dérivés géométriquement : erreurs possibles en cas de foules ou de boîtes imprécises ; le recadrage "

@@ -286,11 +286,11 @@ def build(r: Results, figs: dict, out: Path) -> tuple[Path, list[tuple[str, str]
     s = new("Application : détection webcam en temps réel", notes=(
         f"L'application Streamlit fonctionne en direct sur la webcam : boîtes vertes, rouges ou jaunes, identifiants, EPI "
         f"manquants, FPS, alertes horodatées et statistiques par zone. Sur le PC portable cible, nous mesurons {fps_txt} images "
-        "par seconde. Elle traite aussi images et vidéos, exporte le tableau de conformité en CSV et la vidéo annotée."))
+        "par seconde. Elle traite aussi images et vidéos, exporte le tableau de conformité en CSV et la vidéo annotée." + (" " + r.meta["observation_demo"] if r.meta.get("observation_demo") else "")))
     frame = r.demo["frame"] if r.demo else None
     _pic(s, frame, Inches(0.6), Inches(1.4), w=Inches(7.4))
     _card(s, Inches(8.4), Inches(1.5), Inches(4.3), Inches(5.4))
-    _stat(s, Inches(8.75), Inches(1.75), Inches(3.8), fps_txt, f"FPS mesurés sur {r.bench_cpu['cpu'][:30] if r.bench_cpu else 'CPU'}", BLUE)
+    _stat(s, Inches(8.75), Inches(1.75), Inches(3.8), fps_txt, "FPS mesurés sur " + ((__import__("re").search(r"i[3579]-\w+", r.bench_cpu["cpu"]) or [r.bench_cpu["cpu"][:20]])[0] if r.bench_cpu else "CPU") + " (sans GPU NVIDIA)", BLUE)
     _text(s, Inches(8.75), Inches(3.55), Inches(3.7), Inches(3.3), [
         "Webcam (streamlit-webrtc), image, vidéo", "Vert / rouge / jaune + EPI manquants",
         "IDs, alertes dédupliquées, zones", "Export CSV et vidéo annotée"], 15)

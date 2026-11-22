@@ -1,0 +1,3 @@
+﻿track_id,source,zone,first_seen_s,last_seen_s,frames,statut_final,pct_conforme,pct_non_conforme,pct_indetermine,helmet_p_moy,vest_p_moy,epi_manquants,alertes
+1,thevideo.mp4,Batiment B - Logistique,0.0,14.6,439,NON_CONFORME,0.0,100.0,0.0,0.997,0.062,vest,1
+2,thevideo.mp4,Batiment A - Production,0.0,14.6,439,NON_CONFORME,59.5,40.5,0.0,1.0,0.717,vest,1

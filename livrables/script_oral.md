@@ -36,7 +36,7 @@ De bout en bout, sur 1922 personnes du test, le système retrouve 86,1 % des inf
 
 ## Diapositive 9 — Application : détection webcam en temps réel
 
-L'application Streamlit fonctionne en direct sur la webcam : boîtes vertes, rouges ou jaunes, identifiants, EPI manquants, FPS, alertes horodatées et statistiques par zone. Sur le PC portable cible, nous mesurons 7,6 images par seconde. Elle traite aussi images et vidéos, exporte le tableau de conformité en CSV et la vidéo annotée.
+L'application Streamlit fonctionne en direct sur la webcam : boîtes vertes, rouges ou jaunes, identifiants, EPI manquants, FPS, alertes horodatées et statistiques par zone. Sur le PC portable cible, nous mesurons 7,6 images par seconde. Elle traite aussi images et vidéos, exporte le tableau de conformité en CSV et la vidéo annotée. Observation visuelle : les deux personnes portent casque et gilet. Le gilet jaune est reconnu, le gilet orange ne l'est pas (P(gilet) moyenne 0,06) : fausse alerte « gilet manquant », cohérente avec le F1 gilet modeste et la rareté des gilets dans SH17.
 
 ## Diapositive 10 — Conclusion et perspectives
 
