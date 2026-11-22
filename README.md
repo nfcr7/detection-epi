@@ -1,125 +1,340 @@
-# Projet 11 — Détection du non-port du casque et des EPI en usine (IA Sécurité)
+<a id="readme-top"></a>
 
-Chaîne complète **YOLO (personnes) → CNN (casque / gilet portés) → règles de conformité → alertes**,
-avec suivi des personnes, statistiques par zone, tableau de conformité, vidéo annotée et application
-temps réel (webcam) fonctionnant sur CPU Intel sans GPU NVIDIA.
+<!-- BADGES -->
+<div align="center">
 
-> **Intégrité** : aucun résultat n'est inventé. Les métriques, graphiques et livrables sont produits
-> uniquement à partir des fichiers générés par le notebook Kaggle (`ppe_artifacts.zip`) et par les scripts
-> locaux. Les générateurs refusent les résultats de smoke-test.
+[![Python][python-shield]][python-url]
+[![PyTorch][pytorch-shield]][pytorch-url]
+[![Ultralytics][yolo-shield]][yolo-url]
+[![Streamlit][streamlit-shield]][streamlit-url]
+[![OpenVINO][openvino-shield]][openvino-url]
+[![Tests][tests-shield]](#tests)
 
-## Architecture
+</div>
 
+<!-- EN-TÊTE -->
+<br />
+<div align="center">
+  <img src="docs/images/logo.svg" alt="Logo" width="96" height="96">
+
+  <h2 align="center">Détection du non-port du casque et des EPI en usine</h2>
+
+  <p align="center">
+    YOLOv8n détecte et suit les personnes, un CNN MobileNetV3 vérifie le casque et le gilet <i>portés</i>,
+    puis des règles par zone déclenchent des alertes — en temps réel, sur un PC portable sans GPU NVIDIA.
+    <br />
+    <a href="PLAN.md"><strong>Lire la conception détaillée »</strong></a>
+    <br />
+    <br />
+    <a href="#démarrage-rapide">Installer</a>
+    &middot;
+    <a href="#utilisation">Utiliser</a>
+    &middot;
+    <a href="#résultats">Résultats</a>
+    &middot;
+    <a href="livrables/">Livrables</a>
+  </p>
+</div>
+
+<!-- SOMMAIRE -->
+<details>
+  <summary>Sommaire</summary>
+  <ol>
+    <li><a href="#à-propos">À propos</a>
+      <ul>
+        <li><a href="#fonctionnalités">Fonctionnalités</a></li>
+        <li><a href="#technologies">Technologies</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+      </ul>
+    </li>
+    <li><a href="#résultats">Résultats</a></li>
+    <li><a href="#démarrage-rapide">Démarrage rapide</a>
+      <ul>
+        <li><a href="#prérequis">Prérequis</a></li>
+        <li><a href="#installation">Installation</a></li>
+      </ul>
+    </li>
+    <li><a href="#utilisation">Utilisation</a></li>
+    <li><a href="#entraînement-sur-kaggle">Entraînement sur Kaggle</a></li>
+    <li><a href="#structure-du-projet">Structure du projet</a></li>
+    <li><a href="#feuille-de-route">Feuille de route</a></li>
+    <li><a href="#limites">Limites</a></li>
+    <li><a href="#licences">Licences</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#remerciements">Remerciements</a></li>
+  </ol>
+</details>
+
+---
+
+## À propos
+
+<div align="center">
+  <img src="results/kaggle/examples/test_03_pexels-photo-4492077.jpg" alt="Prédiction réelle sur une image test SH17" width="720">
+  <br />
+  <sub>Prédiction réelle du pipeline sur une image test SH17 : rouge = non conforme, jaune = indéterminé (détection peu sûre).</sub>
+</div>
+<br />
+
+Projet 11 du module **Traitement du Signal et des Images** (Master Data Science & IA). Dans une usine, un casque
+**posé sur une table** n'est pas un casque **porté**. Le système distingue les deux : il ne cherche pas des objets
+dans l'image, il juge **chaque personne** détectée.
+
+> **Intégrité des résultats** — aucun chiffre n'est inventé. Toutes les métriques, figures et livrables sont
+> générés à partir des fichiers produits par le notebook d'entraînement Kaggle et par les scripts locaux ;
+> les générateurs refusent les résultats de test technique (smoke-test).
+
+### Fonctionnalités
+
+- 🎥 **Webcam en temps réel** dans le navigateur (Streamlit + WebRTC), plus modes **image** et **vidéo**
+- 🟩🟥🟨 **Statut à trois états** : conforme, non conforme, indéterminé (tête hors champ, personne trop petite, détection peu sûre)
+- 🆔 **Suivi des personnes** (ByteTrack) et **alertes dédupliquées** : une alerte par personne et par EPI manquant
+- 🏭 **Zones** (bâtiments A, B, C, parking) avec des EPI requis différents par zone
+- 📊 **Tableau de bord** : statistiques par zone, historique, export CSV, vidéo annotée
+- ⚡ **OpenVINO** sur CPU / iGPU Intel Iris Xe, avec repli automatique sur PyTorch
+- 🔁 **Notebook Kaggle reproductible** : split sans fuite, reprise après coupure, archive vérifiée par empreinte SHA-256
+
+### Technologies
+
+* [![PyTorch][pytorch-shield]][pytorch-url] — entraînement et inférence du CNN (torchvision)
+* [![Ultralytics][yolo-shield]][yolo-url] — détection YOLOv8n et suivi ByteTrack
+* [![OpenVINO][openvino-shield]][openvino-url] — accélération de l'inférence sur matériel Intel
+* [![Streamlit][streamlit-shield]][streamlit-url] — application web temps réel (streamlit-webrtc)
+* [![OpenCV][opencv-shield]][opencv-url] — vidéo, annotation, application de repli
+* [![Kaggle][kaggle-shield]][kaggle-url] — entraînement sur GPU T4 gratuit
+
+### Architecture
+
+```mermaid
+flowchart LR
+    A[Webcam / vidéo / image] --> B[YOLOv8n<br/>personnes + ByteTrack]
+    B --> C[Recadrage de chaque<br/>personne 224×224]
+    C --> D[MobileNetV3-Small<br/>P casque porté · P gilet porté]
+    D --> E[Lissage temporel<br/>par identifiant]
+    E --> F{Règles de la zone<br/>+ visibilité}
+    F -->|vert| G[Conforme]
+    F -->|rouge| H[Non conforme → alerte]
+    F -->|jaune| I[Indéterminé]
 ```
-webcam / vidéo / image
-  └─ 1. YOLOv8n fine-tuné SH17 (classe person) + ByteTrack (IDs temporaires)
-      └─ 2. ROI : recadrage de chaque personne (+10 %), letterbox 224, normalisation ImageNet
-          └─ 3. MobileNetV3-Small multi-label : P(casque porté), P(gilet porté)
-              └─ 4. Association 1 recadrage = 1 personne ; lissage temporel par track
-                  └─ 5. Règles par zone : seuils bas/haut calibrés + visibilité
-                         → CONFORME (vert) / NON CONFORME (rouge) / INDÉTERMINÉ (jaune)
-                      └─ 6. Annotation, alertes dédupliquées, statistiques par zone, CSV, vidéo
-```
 
-Choix détaillés et justifiés : [`PLAN.md`](PLAN.md). Licences : [`docs/LICENCES.md`](docs/LICENCES.md).
+**Pourquoi ce découpage ?** Le CNN voit une personne à la fois : l'association EPI ↔ personne est faite par
+construction, sans heuristique de position. Les labels « porté » sont dérivés de la géométrie casque ↔ tête de
+la même personne dans SH17 (règles détaillées dans [`PLAN.md`](PLAN.md)).
 
-| Dossier | Contenu |
-|---|---|
-| `ppe/` | package partagé (constantes, prétraitement, CNN, détecteur, conformité, suivi, événements, zones, vidéo) |
-| `ppe/training/` | préparation SH17, split anti-fuite, entraînement/évaluation (exécuté par le notebook) |
-| `notebooks/train_ppe.ipynb` | notebook Kaggle autonome **généré** par `scripts/build_notebook.py` (embarque `ppe/`) |
-| `apps/streamlit_app.py` | application principale (webcam temps réel, images, vidéo, tableau de bord) |
-| `apps/webcam_opencv.py` | application webcam OpenCV autonome (repli) |
-| `scripts/` | import des artefacts, inférence CLI, benchmark CPU, export OpenVINO, démo, livrables |
-| `configs/default.yaml` | seuils, zones et EPI requis par zone, paramètres de suivi et d'alerte |
-| `tests/` | 39 tests unitaires et d'intégration (pytest) |
-| `livrables/` | rapport, présentation, script oral, vidéo annotée, tableaux (générés après entraînement) |
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
 
-## Installation (Windows 11, Python 3.11)
+## Résultats
+
+Mesurés sur le **split test** (jamais vu à l'entraînement), après un split groupé par quasi-doublons
+(0 groupe à cheval entre train et test, contre 8 dans le split officiel). Entraînement : GPU Tesla T4,
+SH17 complet (8 099 images).
+
+| Détection des personnes | AP50 | AP50-95 | Précision | Rappel | IoU moyen |
+|---|:-:|:-:|:-:|:-:|:-:|
+| YOLOv8n COCO (sans fine-tuning) | 0,857 | 0,663 | 0,874 | 0,815 | 0,887 |
+| YOLOv8n fine-tuné SH17 | 0,854 | 0,656 | 0,889 | 0,818 | 0,886 |
+
+| Classification (CNN) | Précision | Rappel | F1 | AUC ROC |
+|---|:-:|:-:|:-:|:-:|
+| Casque porté | 0,767 | 0,710 | 0,737 | 0,970 |
+| Gilet porté | 0,683 | 0,549 | 0,609 | 0,962 |
+
+| De bout en bout (1 922 personnes) | Valeur |
+|---|:-:|
+| Infractions détectées (rappel) | 86,1 % |
+| Alertes justifiées (précision, statut connu) | 99,3 % |
+| Personnes conformes reconnues | 16 / 35 |
+| Personnes non détectées | 12,4 % |
+
+| Vitesse sur le PC cible (i7-1165G7, sans GPU NVIDIA) | Détection | Total / image | FPS |
+|---|:-:|:-:|:-:|
+| PyTorch CPU | 150 ms | 250 ms | 4,0 |
+| OpenVINO | 47 ms | 131 ms | 7,6 |
+
+> **À lire avec recul.** Le fine-tuning de YOLO n'apporte pas de gain mesurable sur la classe personne.
+> SH17 est très déséquilibré (98 % de personnes non conformes) : la précision des alertes en profite, et les
+> personnes conformes, rares, sont le point faible. Courbes, matrices de confusion et fichiers bruts :
+> [`results/kaggle/`](results/kaggle/).
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Démarrage rapide
+
+### Prérequis
+
+* Windows 11 (testé), Linux ou macOS
+* Python **3.11**
+* Une webcam pour le mode temps réel (facultatif)
+
+### Installation
+
+1. Cloner le dépôt
+   ```sh
+   git clone https://github.com/nfcr7/projet11-detection-epi.git
+   cd projet11-detection-epi
+   ```
+2. Créer l'environnement virtuel
+   ```powershell
+   py -3.11 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install --upgrade pip
+   ```
+3. Installer PyTorch (version CPU) puis les dépendances
+   ```powershell
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+   pip install -r requirements.txt
+   ```
+4. *(Recommandé sur Intel)* Exporter le détecteur vers OpenVINO
+   ```powershell
+   python scripts/export_openvino.py
+   ```
+5. Vérifier l'installation
+   ```powershell
+   python -m pytest
+   ```
+
+Les modèles entraînés (`models/yolo_person.pt`, `models/cnn_ppe.pt`) sont inclus dans le dépôt.
+Versions exactes testées : [`requirements-lock.txt`](requirements-lock.txt).
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Utilisation
+
+**Application principale**
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-python -m pytest            # vérifie l'installation (télécharge yolov8n.pt, 6 Mo, au premier lancement)
-```
-Versions exactes testées : `requirements-lock.txt`.
-
-## 1. Entraînement sur Kaggle (GPU gratuit)
-
-1. kaggle.com → *Create* → *New Notebook* → *File* → *Import Notebook* → `notebooks/train_ppe.ipynb`.
-2. Panneau *Settings* : **Accelerator = GPU** (T4 ou P100), **Internet = On**.
-3. **Run All** (ou *Save Version* → *Save & Run All* pour exécuter en arrière-plan).
-   Le dataset SH17 est récupéré automatiquement par `kagglehub` (sans identifiant).
-   S'il ne l'est pas : *Add Input* → rechercher `sh17-dataset-for-ppe-detection` → *Add*, puis relancer.
-4. Télécharger `/kaggle/working/ppe_artifacts.zip` (onglet *Output*).
-
-Le notebook vérifie l'intégrité et la correspondance des classes, réalise un split groupé sans fuite,
-entraîne YOLOv8n puis MobileNetV3-Small, mesure mAP/IoU/P/R/F1, matrices de confusion, ROC, conformité de
-bout en bout et vitesse, puis exporte l'archive. Chaque étape est reprenable (`state.json`, `last.pt`).
-
-Vérifier le notebook localement sans GPU (mini-dataset synthétique, résultats **non significatifs**) :
-```powershell
-python scripts/smoke_test_notebook.py
+python -m streamlit run apps/streamlit_app.py
 ```
 
-## 2. Import des modèles entraînés
+Puis ouvrir <http://localhost:8501>. Onglets : **Webcam temps réel** (démarrer / arrêter, enregistrement,
+alertes, statistiques), **Images**, **Vidéo**, **Tableau de bord**, **Modèles & résultats**.
+Dans la barre latérale, choisir le moteur **openvino** pour la meilleure vitesse.
+
+**Application webcam autonome** (si la webcam ne passe pas par le navigateur)
 
 ```powershell
-python scripts/import_artifacts.py C:\chemin\vers\ppe_artifacts.zip
-```
-Contrôles : chemins de l'archive, SHA-256 du manifeste, fichiers obligatoires, **empreinte du code partagé**
-(prétraitement/architecture/classes identiques à l'entraînement), chargement et inférence des deux modèles.
-Puis, optionnel mais recommandé sur Intel (Iris Xe) :
-```powershell
-python scripts/export_openvino.py      # YOLO → OpenVINO (utilisé automatiquement, iGPU si disponible)
-python scripts/benchmark_cpu.py        # mesure réelle → results/benchmark_cpu.json
+python apps/webcam_opencv.py --zone "Batiment A - Production"   # q quitter · r enregistrer · z zone · s capture
 ```
 
-## 3. Lancer l'application
+**Ligne de commande**
 
-```powershell
-streamlit run apps/streamlit_app.py
-```
-Onglets : **Webcam temps réel** (DÉMARRER / ARRÊTER, enregistrement, alertes, statistiques par zone, exports),
-**Images**, **Vidéo**, **Tableau de bord** (historique réel), **Modèles & résultats**.
-Sans modèles importés, l'application fonctionne en **mode partiel** clairement signalé
-(YOLOv8n COCO, pas de CNN ⇒ toutes les personnes « indéterminées ») ; aucun résultat n'est simulé.
-
-Repli si la webcam ne passe pas par le navigateur :
-```powershell
-python apps/webcam_opencv.py --zone "Batiment A - Production"   # q quitter, r enregistrer, z zone, s capture
-```
-
-Inférence en ligne de commande :
 ```powershell
 python scripts/run_inference.py chemin\image.jpg
 python scripts/run_inference.py chemin\video.mp4 --zone "Batiment B - Logistique"
 ```
 
-## 4. Livrables finaux (après import des artefacts)
+**Configuration** : seuils, zones et EPI requis par zone dans [`configs/default.yaml`](configs/default.yaml).
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Entraînement sur Kaggle
+
+1. Sur kaggle.com : *Create → New Notebook → File → Import Notebook* → [`notebooks/train_ppe.ipynb`](notebooks/train_ppe.ipynb)
+2. Panneau *Settings* : **Accelerator = GPU T4 x2** (pas P100), **Internet = On** (compte vérifié par téléphone)
+3. *Add Input* → rechercher **SH17 Dataset for PPE Detection** → *Add*
+4. **Run All** (environ 1 h), puis télécharger `ppe_artifacts.zip` dans l'onglet *Output*
+5. Importer l'archive en local (vérification du manifeste SHA-256 et de l'empreinte du code) :
+   ```powershell
+   python scripts/import_artifacts.py C:\chemin\vers\ppe_artifacts.zip
+   python scripts/benchmark_cpu.py
+   ```
+
+La première cellule du notebook diagnostique le GPU, Internet, le disque et le dataset, et explique quoi
+corriger. Pour tester le notebook en local sans GPU : `python scripts/smoke_test_notebook.py`
+(mini-dataset synthétique, résultats non significatifs).
+
+**Livrables** (rapport DOCX/PDF de 4 pages, présentation, script oral) :
 
 ```powershell
-python scripts/make_demo.py chemin\video_usine.mp4 --source "Pexels — auteur, URL, licence Pexels" --zones-split
-python scripts/make_deliverables.py     # rapport DOCX+PDF (4 pages, vérifié), PPTX ~10 diapos + script oral
+python scripts/make_demo.py chemin\video.mp4 --source "Pexels — auteur, URL, licence" --zones-split
+python scripts/make_deliverables.py
 ```
-Renseigner d'abord les auteurs dans `livrables/meta.yaml`.
 
-## Gestion des cas difficiles
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
 
-* **Porté ≠ présent** : labels dérivés de la géométrie casque↔tête de *la même personne* ; le CNN voit la personne entière.
-* **Occlusion / tête hors champ / personne trop petite / détection peu sûre** : une absence ne peut pas être affirmée → *indéterminé*.
-* **Faible confiance** : bande d'incertitude [t_bas, t_haut] calibrée sur la validation.
-* **Vidéo** : une personne suivie = une ligne du tableau ; alerte seulement si la non-conformité persiste
-  (5 images) ; une alerte par personne et par EPI manquant (réarmement 30 s).
+## Structure du projet
 
-## Limites connues
-Gants non traités (extension future) ; U-Net (option du sujet) non implémenté ; SH17 = photos Pexels
-(écart de domaine avec des caméras d'usine) ; labels « porté » dérivés géométriquement.
+```
+├── apps/                  # application Streamlit + application webcam OpenCV
+├── configs/default.yaml   # seuils, zones, suivi, alertes
+├── docs/                  # licences, images du README
+├── livrables/             # rapport, présentation, script oral (générés)
+├── models/                # modèles entraînés (YOLO personnes, CNN EPI)
+├── notebooks/             # notebook Kaggle autonome (généré par scripts/build_notebook.py)
+├── ppe/                   # package partagé : prétraitement, CNN, détecteur, conformité, suivi, zones
+│   └── training/          # préparation SH17, split anti-fuite, entraînement, évaluation
+├── results/kaggle/        # métriques, courbes, matrices de confusion, provenance
+├── scripts/               # import, inférence, benchmark, export OpenVINO, démo, livrables
+└── tests/                 # 39 tests unitaires et d'intégration (pytest)
+```
 
-## Dépannage
-* *Webcam noire dans le navigateur* : autoriser la caméra (Windows → Confidentialité → Caméra), fermer Teams/Zoom, ou utiliser `apps/webcam_opencv.py`.
-* *Premier traitement lent* : les modèles sont préchauffés au chargement (~10 s une seule fois).
-* *Notebook Kaggle sans GPU* : vérifier *Accelerator* et le quota GPU hebdomadaire.
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Feuille de route
+
+- [x] Labels « porté » dérivés de SH17, contrôle empirique des indices de classes
+- [x] Split groupé sans fuite (dHash + union-find)
+- [x] Fine-tuning YOLOv8n et entraînement MobileNetV3-Small sur Kaggle
+- [x] Statut à trois états, suivi, alertes dédupliquées, zones
+- [x] Application Streamlit temps réel et export OpenVINO
+- [ ] Vidéo de démonstration annotée et livrables finaux
+- [ ] Rééquilibrage des personnes conformes (classe rare)
+- [ ] Détection des gants et des chaussures de sécurité
+- [ ] Adaptation de domaine sur de vraies caméras d'usine
+- [ ] Floutage des visages (RGPD) et quantification INT8
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Limites
+
+- Photos SH17 (Pexels) ≠ caméras de surveillance : une validation sur site reste nécessaire.
+- Labels « porté » dérivés géométriquement : erreurs possibles dans les foules.
+- Gants annotés mais non traités ; segmentation U-Net (option du sujet) non implémentée.
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Licences
+
+Projet académique. Licences des composants détaillées dans [`docs/LICENCES.md`](docs/LICENCES.md) :
+
+| Composant | Licence |
+|---|---|
+| Dataset SH17 | CC BY-NC-SA 4.0 (usage non commercial ; images Pexels) |
+| Ultralytics YOLOv8 | AGPL-3.0 |
+| PyTorch, torchvision, OpenCV, Streamlit, OpenVINO | licences permissives (BSD / Apache-2.0) |
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Contact
+
+Dépôt : [github.com/nfcr7/projet11-detection-epi](https://github.com/nfcr7/projet11-detection-epi)
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+## Remerciements
+
+* [SH17 Dataset](https://github.com/ahmadmughees/SH17dataset) — Ahmad & Rahimi, *Journal of Safety Science and Resilience*, 2025
+* [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics)
+* [MobileNetV3](https://arxiv.org/abs/1905.02244) — Howard et al., ICCV 2019
+* [ByteTrack](https://arxiv.org/abs/2110.06864) — Zhang et al., ECCV 2022
+* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+* [Shields.io](https://shields.io)
+
+<p align="right">(<a href="#readme-top">retour en haut</a>)</p>
+
+<!-- LIENS ET BADGES -->
+[python-shield]: https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white
+[python-url]: https://www.python.org/
+[pytorch-shield]: https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white
+[pytorch-url]: https://pytorch.org/
+[yolo-shield]: https://img.shields.io/badge/YOLOv8-Ultralytics-111F68?style=for-the-badge
+[yolo-url]: https://docs.ultralytics.com/
+[streamlit-shield]: https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white
+[streamlit-url]: https://streamlit.io/
+[openvino-shield]: https://img.shields.io/badge/OpenVINO-0071C5?style=for-the-badge&logo=intel&logoColor=white
+[openvino-url]: https://docs.openvino.ai/
+[opencv-shield]: https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white
+[opencv-url]: https://opencv.org/
+[kaggle-shield]: https://img.shields.io/badge/Kaggle-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white
+[kaggle-url]: https://www.kaggle.com/
+[tests-shield]: https://img.shields.io/badge/tests-39%20passed-2ea44f?style=for-the-badge
