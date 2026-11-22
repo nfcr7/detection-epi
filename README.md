@@ -76,7 +76,7 @@
 </div>
 <br />
 
-Projet 11 du module **Traitement du Signal et des Images** (Master Data Science & IA). Dans une usine, un casque
+Dans une usine, un casque
 **posé sur une table** n'est pas un casque **porté**. Le système distingue les deux : il ne cherche pas des objets
 dans l'image, il juge **chaque personne** détectée.
 
