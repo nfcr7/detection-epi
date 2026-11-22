@@ -1,0 +1,49 @@
+{
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "imgsz": 640,
+  "images": [
+    "C:\\Users\\hp\\Projet11_PPE\\.venv\\Lib\\site-packages\\ultralytics\\assets\\bus.jpg",
+    "C:\\Users\\hp\\Projet11_PPE\\.venv\\Lib\\site-packages\\ultralytics\\assets\\zidane.jpg"
+  ],
+  "env": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.22621-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "ultralytics": "8.4.216",
+    "numpy": "2.4.6",
+    "opencv-python": "5.1.0.95",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "cuda_available": false,
+    "gpu": null,
+    "cuda_version": null
+  },
+  "runs": [
+    {
+      "backend": "pytorch",
+      "detector": "fine-tune SH17",
+      "classifier": true,
+      "detection_ms_median": 149.9306500190869,
+      "classification_ms_median": 86.01570001337677,
+      "total_ms_median": 250.49370000488125,
+      "total_ms_mean": 250.09214000116722,
+      "fps_median": 3.9921163685175056,
+      "mean_persons": 3,
+      "n": 30
+    },
+    {
+      "backend": "openvino",
+      "detector": "fine-tune SH17 (OpenVINO)",
+      "classifier": true,
+      "detection_ms_median": 46.67275000247173,
+      "classification_ms_median": 77.7669999806676,
+      "total_ms_median": 131.21170000522397,
+      "total_ms_mean": 132.86416666427007,
+      "fps_median": 7.621271578374388,
+      "mean_persons": 2,
+      "n": 30
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "max_hamming": 6,
+  "ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "seed": 42,
+  "split_sizes": {
+    "train": 5669,
+    "test": 1215,
+    "val": 1215
+  },
+  "official_split_sizes": {
+    "train": 6479,
+    "val": 1620
+  },
+  "leakage_official_split": {
+    "n_groups": 8081,
+    "n_groups_multi_image": 18,
+    "n_groups_spanning_splits": 8,
+    "n_images_in_spanning_groups": 16
+  },
+  "leakage_group_split": {
+    "n_groups": 8081,
+    "n_groups_multi_image": 18,
+    "n_groups_spanning_splits": 0,
+    "n_images_in_spanning_groups": 0
+  }
+}

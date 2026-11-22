@@ -1,0 +1,34 @@
+{
+  "n_images": 50,
+  "imgsz": 640,
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "ultralytics": "8.4.216",
+    "numpy": "2.1.3",
+    "opencv-python": "4.14.0.94",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.6.1",
+    "cuda_available": true,
+    "gpu": "Tesla T4",
+    "cuda_version": "13.0",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+  },
+  "gpu": {
+    "detection_ms_per_image": 10.661512040005618,
+    "classification_ms_per_image": 9.586374859991338,
+    "mean_persons_per_image": 2.22,
+    "pipeline_fps_estimate": 49.387869704080096,
+    "torch_threads": 2
+  },
+  "cpu": {
+    "detection_ms_per_image": 65.1181410800018,
+    "classification_ms_per_image": 27.92343279999841,
+    "mean_persons_per_image": 2.22,
+    "pipeline_fps_estimate": 10.74788353526504,
+    "torch_threads": 3
+  }
+}

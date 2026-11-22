@@ -1,0 +1,16 @@
+{
+  "python": "3.13.16",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "ultralytics": "8.4.216",
+  "numpy": "2.1.3",
+  "opencv-python": "4.14.0.94",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.6.1",
+  "cuda_available": true,
+  "gpu": "Tesla T4",
+  "cuda_version": "13.0",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz"
+}

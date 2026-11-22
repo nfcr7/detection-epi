@@ -1,0 +1,31 @@
+# Projet 11 - Détection du non-port des EPI (Python 3.11, inférence CPU)
+# PyTorch CPU : installer d'abord depuis l'index CPU officiel (voir README) :
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17
+ultralytics==8.4.216
+opencv-python>=4.9
+numpy>=1.26
+pandas>=2.1
+plotly>=5.20
+scikit-learn>=1.4
+matplotlib>=3.8
+pyyaml>=6.0
+pillow>=10.0
+lap>=0.5.12
+streamlit>=1.38
+streamlit-webrtc>=0.47
+av>=12.0
+# Accélération Intel CPU / iGPU (optionnelle, Apache-2.0)
+openvino>=2024.0
+# Livrables
+python-docx>=1.1
+python-pptx>=0.6.23
+docx2pdf>=0.1.8
+# Tests
+pytest>=8.0
+nbformat>=5.9
+pypdfium2>=4.30
+comtypes>=1.4 ; sys_platform == 'win32'
+nbclient>=0.10
+ipykernel>=6.29

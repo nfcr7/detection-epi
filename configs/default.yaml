@@ -1,0 +1,57 @@
+# Configuration du pipeline EPI (inférence locale CPU).
+models:
+  # Détecteur de personnes fine-tuné sur SH17 (produit par le notebook Kaggle, importé par import_artifacts.py)
+  detector: models/yolo_person.pt
+  # Repli si le modèle fine-tuné est absent : YOLOv8n COCO officiel (classe 0 = person), téléchargé automatiquement
+  detector_fallback: models/yolov8n.pt
+  # Export OpenVINO optionnel (créé par scripts/export_openvino.py) ; utilisé si backend = openvino
+  detector_openvino: models/yolo_person_openvino_model
+  classifier: models/cnn_ppe.pt
+  model_config: models/model_config.json
+  # auto = OpenVINO si l'export existe, sinon PyTorch. Mesure locale (i7-1165G7, YOLOv8n COCO, 640 px) :
+  # PyTorch CPU ~51 ms, OpenVINO CPU ~38 ms, OpenVINO iGPU Iris Xe ~21 ms par image (voir results/benchmark_cpu.json)
+  backend: auto             # auto | pytorch | openvino
+  openvino_device: intel:gpu  # intel:gpu (Iris Xe) | intel:cpu ; repli automatique sur CPU si le GPU est indisponible
+
+detector:
+  imgsz: 640
+  conf: 0.35
+  iou: 0.5
+  tracker: bytetrack.yaml
+
+classifier:
+  every_n_frames: 3          # reclassifier une personne suivie toutes les N images (gain CPU)
+  smoothing_window: 8        # moyenne glissante des probabilités par track
+  torch_threads: 4
+
+compliance:
+  # "auto" = seuils calibrés sur la validation (model_config.json) ; sinon valeurs explicites
+  thresholds: auto
+  default_t_low: 0.35
+  default_t_high: 0.65
+  min_box_height: 60
+  min_det_conf: 0.40
+  border_margin: 3
+
+events:
+  min_persist_frames: 5      # images consécutives non conformes avant alerte
+  cooldown_s: 30             # délai avant de réémettre la même alerte pour la même personne
+  track_max_age: 90
+  min_track_frames: 3        # tracks plus courts exclus du tableau de conformité
+
+zones:
+  - name: "Batiment A - Production"
+    required: [helmet, vest]
+    description: "Atelier de production : casque et gilet obligatoires"
+  - name: "Batiment B - Logistique"
+    required: [helmet, vest]
+    description: "Quais et stockage : casque et gilet obligatoires"
+  - name: "Batiment C - Maintenance"
+    required: [helmet]
+    description: "Maintenance : casque obligatoire"
+  - name: "Zone D - Parking / acces"
+    required: [vest]
+    description: "Circulation d'engins : gilet obligatoire"
+
+output:
+  dir: outputs

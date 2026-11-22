@@ -1,0 +1,77 @@
+{
+  "created_utc": "2026-11-22T10:19:15",
+  "ppe_version": "1.0.0",
+  "code_hash": "2f2ebca963d0e350ac80f934b9429c15e7524f1b9e9de8f3e821877f09aedc0c",
+  "smoke_test": false,
+  "detector": {
+    "weights": "yolo_person.pt",
+    "base": "yolov8n.pt",
+    "classes": {
+      "0": "person"
+    },
+    "imgsz": 640,
+    "default_conf": 0.35
+  },
+  "cnn": {
+    "arch": "mobilenet_v3_small",
+    "attributes": [
+      "helmet",
+      "vest"
+    ],
+    "input_size": 224,
+    "pad_ratio": 0.1,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "color_order": "RGB",
+    "letterbox_fill": 114,
+    "weights": "cnn_ppe.pt"
+  },
+  "thresholds": {
+    "helmet": {
+      "t_low": 0.47,
+      "t_high": 0.47,
+      "t_opt": 0.47
+    },
+    "vest": {
+      "t_low": 0.86,
+      "t_high": 0.86,
+      "t_opt": 0.86
+    }
+  },
+  "label_rules": {
+    "head_in_person_ioa": 0.7,
+    "helmet_on_head": 0.5,
+    "head_zone_up": 0.6,
+    "head_zone_side": 0.25,
+    "vest_in_person_ioa": 0.6,
+    "vest_ambiguous_ioa": 0.2,
+    "min_person_height_px": 48
+  },
+  "sh17_class_names": {
+    "0": "person",
+    "1": "ear",
+    "2": "ear-mufs",
+    "3": "face",
+    "4": "face-guard",
+    "5": "face-mask",
+    "6": "foot",
+    "7": "tool",
+    "8": "glasses",
+    "9": "gloves",
+    "10": "helmet",
+    "11": "hands",
+    "12": "head",
+    "13": "medical-suit",
+    "14": "shoes",
+    "15": "safety-suit",
+    "16": "safety-vest"
+  }
+}

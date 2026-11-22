@@ -1,0 +1,76 @@
+{
+  "done": [
+    "verify",
+    "preprocess",
+    "check_mapping",
+    "split",
+    "yolo_data",
+    "train_yolo",
+    "eval_yolo",
+    "crops",
+    "train_cnn",
+    "eval_cnn",
+    "e2e",
+    "speed",
+    "examples"
+  ],
+  "data": {
+    "dataset_root": "/kaggle/input/datasets/mugheesahmad/sh17-dataset-for-ppe-detection",
+    "n_images_ok": 8099,
+    "n_images_bad": 0,
+    "yolo_yaml": "/tmp/ppe_work/yolo_person/data.yaml",
+    "yolo_train_time_s": 3063.4877529144287,
+    "n_crops": 13076,
+    "cnn_train": {
+      "best_val_mean_f1": 0.6502013873349743,
+      "epochs_run": 25,
+      "device": "cuda",
+      "pos_weight": [
+        10.0,
+        10.0
+      ],
+      "n_train": 9252,
+      "n_val": 1902,
+      "config": {
+        "arch": "mobilenet_v3_small",
+        "attributes": [
+          "helmet",
+          "vest"
+        ],
+        "input_size": 224,
+        "pad_ratio": 0.1,
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "color_order": "RGB",
+        "letterbox_fill": 114
+      },
+      "train_time_s": 539.6626563072205
+    },
+    "thresholds": {
+      "helmet": {
+        "t_opt": 0.47,
+        "t_low": 0.47,
+        "t_high": 0.47,
+        "target_precision": 0.9,
+        "f1_at_t_opt": 0.7757575757575758,
+        "coverage_val": 1.0
+      },
+      "vest": {
+        "t_opt": 0.86,
+        "t_low": 0.86,
+        "t_high": 0.86,
+        "target_precision": 0.9,
+        "f1_at_t_opt": 0.5555555555555556,
+        "coverage_val": 1.0
+      }
+    }
+  }
+}

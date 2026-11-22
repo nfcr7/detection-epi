@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppe-compliance"
+version = "1.0.0"
+description = "Projet 11 — Détection du non-port du casque et du gilet (YOLO + CNN) en usine"
+requires-python = ">=3.10,<3.13"
+readme = "README.md"
+license = { text = "AGPL-3.0 (code, du fait d'Ultralytics) ; modèles entraînés : CC BY-NC-SA 4.0 (dataset SH17)" }
+
+[tool.setuptools.packages.find]
+include = ["ppe*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: tests longs (téléchargement de poids, smoke-test d'entraînement)",
+]
+addopts = "-q"

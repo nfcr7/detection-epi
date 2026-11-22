@@ -1,0 +1,33 @@
+{
+  "work_dir": "/tmp/ppe_work",
+  "out_dir": "/kaggle/working/ppe_out",
+  "zip_path": "/kaggle/working/ppe_artifacts.zip",
+  "dataset_path": null,
+  "max_side": 1280,
+  "limit_images": null,
+  "split_ratios": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "seed": 42,
+  "max_hamming": 6,
+  "yolo_model": "yolov8n.pt",
+  "yolo_epochs": 60,
+  "yolo_imgsz": 640,
+  "yolo_batch": 32,
+  "yolo_patience": 15,
+  "cnn_arch": "mobilenet_v3_small",
+  "cnn_epochs": 25,
+  "cnn_batch": 128,
+  "cnn_lr": 0.0005,
+  "cnn_patience": 6,
+  "cnn_max_steps": null,
+  "workers": 4,
+  "threshold_target": 0.9,
+  "det_conf": 0.35,
+  "n_examples": 12,
+  "speed_images": 50,
+  "smoke_test": false,
+  "extra": {}
+}

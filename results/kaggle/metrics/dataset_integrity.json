@@ -1,0 +1,33 @@
+{
+  "root": "/kaggle/input/datasets/mugheesahmad/sh17-dataset-for-ppe-detection",
+  "n_images": 8099,
+  "n_label_files": 8099,
+  "images_without_label": [],
+  "n_images_without_label": 0,
+  "n_labels_without_image": 0,
+  "n_annotations": 75994,
+  "bad_lines": 0,
+  "bad_class_ids": 0,
+  "bad_coords": 0,
+  "class_counts": {
+    "person": 13802,
+    "ear": 7730,
+    "ear-mufs": 318,
+    "face": 8950,
+    "face-guard": 134,
+    "face-mask": 670,
+    "foot": 759,
+    "tool": 4647,
+    "glasses": 1945,
+    "gloves": 2790,
+    "helmet": 927,
+    "hands": 15850,
+    "head": 11985,
+    "medical-suit": 157,
+    "shoes": 4560,
+    "safety-suit": 240,
+    "safety-vest": 530
+  },
+  "official_train": 6479,
+  "official_val": 1620
+}

@@ -1,0 +1,60 @@
+{
+  "rows_gt": [
+    "CONFORME",
+    "NON_CONFORME",
+    "INCONNU"
+  ],
+  "cols_pred": [
+    "CONFORME",
+    "NON_CONFORME",
+    "INDETERMINE",
+    "NON_DETECTE"
+  ],
+  "matrix": [
+    [
+      16,
+      12,
+      0,
+      7
+    ],
+    [
+      8,
+      1617,
+      26,
+      228
+    ],
+    [
+      1,
+      4,
+      0,
+      3
+    ]
+  ],
+  "violation_recall": 0.8605641298563066,
+  "violation_precision_vs_known": 0.992633517495396,
+  "accuracy_on_decided_known": 0.9879007864488808,
+  "indeterminate_rate_known": 0.013584117032392894,
+  "miss_detection_rate": 0.12382934443288242,
+  "unmatched_predictions_by_status": {
+    "INDETERMINE": 31,
+    "NON_CONFORME": 162,
+    "CONFORME": 6
+  },
+  "n_gt_persons_evaluated": 1922,
+  "rules": {
+    "required": [
+      "helmet",
+      "vest"
+    ],
+    "t_low": {
+      "helmet": 0.47,
+      "vest": 0.86
+    },
+    "t_high": {
+      "helmet": 0.47,
+      "vest": 0.86
+    },
+    "det_conf": 0.35,
+    "match_iou": 0.5
+  }
+}

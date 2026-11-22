@@ -1,0 +1,10 @@
+{
+  "dataset": "SH17 — Safe Human dataset (Ahmad & Rahimi)",
+  "kaggle_slug": "mugheesahmad/sh17-dataset-for-ppe-detection",
+  "local_root": "/kaggle/input/datasets/mugheesahmad/sh17-dataset-for-ppe-detection",
+  "github": "https://github.com/ahmadmughees/SH17dataset",
+  "paper": "arXiv:2407.04590 ; Journal of Safety Science and Resilience (2025), doi:10.1016/j.jnlssr.2024.09.002",
+  "license": "CC BY-NC-SA 4.0 (images : licence Pexels)",
+  "n_images_used": 8099,
+  "limit_images": null
+}

@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/
+ppe_work/
+kaggle_out/
+runs/
+models/*.pt
+!models/yolo_person.pt
+!models/cnn_ppe.pt
+models/*_openvino_model/
+models/backup_*/
+models/IMPORTED.json
+results/kaggle/models/
+*.zip
+livrables/apercus/
+*.mp4
+!livrables/*.mp4
+.claude/
+Projets master SIDA11.pdf

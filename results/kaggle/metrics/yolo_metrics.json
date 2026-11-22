@@ -1,0 +1,44 @@
+{
+  "finetuned_ultralytics_test": {
+    "mAP50": 0.8550354471149441,
+    "mAP50_95": 0.661281725014042,
+    "precision": 0.9037669741413181,
+    "recall": 0.8048516932278617,
+    "speed_ms": {
+      "preprocess": 0.678847175308107,
+      "inference": 3.049864531687954,
+      "loss": 0.0008526847702824729,
+      "postprocess": 0.9728622913639119
+    }
+  },
+  "finetuned": {
+    "AP50": 0.8543586708801195,
+    "AP75": 0.6991351783030713,
+    "AP50_95": 0.6562030072053476,
+    "at_conf": 0.35,
+    "iou_threshold": 0.5,
+    "n_gt": 2077,
+    "n_pred": 1912,
+    "tp": 1699,
+    "precision": 0.8885983263598326,
+    "recall": 0.8180067404910929,
+    "mean_iou_matched": 0.8858536516896429,
+    "median_iou_matched": 0.9279542661716872
+  },
+  "coco_yolov8n": {
+    "AP50": 0.8571034203346546,
+    "AP75": 0.7118600765486994,
+    "AP50_95": 0.6631498743566084,
+    "at_conf": 0.35,
+    "iou_threshold": 0.5,
+    "n_gt": 2077,
+    "n_pred": 1938,
+    "tp": 1693,
+    "precision": 0.8735810113519091,
+    "recall": 0.8151179585941262,
+    "mean_iou_matched": 0.8872621207922526,
+    "median_iou_matched": 0.9289884350175874
+  },
+  "n_test_images": 1215,
+  "note": "finetuned_ultralytics_test = validateur Ultralytics ; finetuned / coco_yolov8n = procédure maison identique (AP tous points, IoU de détections appariées) pour comparer les deux modèles."
+}

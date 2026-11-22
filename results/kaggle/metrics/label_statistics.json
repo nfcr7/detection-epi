@@ -1,0 +1,69 @@
+{
+  "test": {
+    "persons": 1922,
+    "helmet": {
+      "-1": 338,
+      "0": 1491,
+      "1": 93
+    },
+    "vest": {
+      "-1": 1,
+      "0": 1870,
+      "1": 51
+    },
+    "gt_status": {
+      "NON_CONFORME": 1879,
+      "CONFORME": 35,
+      "INCONNU": 8
+    },
+    "persons_with_gloves": 238
+  },
+  "train": {
+    "persons": 9252,
+    "helmet": {
+      "-1": 1568,
+      "0": 7187,
+      "1": 497
+    },
+    "vest": {
+      "-1": 9,
+      "0": 8941,
+      "1": 302
+    },
+    "gt_status": {
+      "NON_CONFORME": 9046,
+      "CONFORME": 146,
+      "INCONNU": 60
+    },
+    "persons_with_gloves": 1173
+  },
+  "val": {
+    "persons": 1902,
+    "helmet": {
+      "-1": 348,
+      "0": 1466,
+      "1": 88
+    },
+    "vest": {
+      "-1": 3,
+      "0": 1853,
+      "1": 46
+    },
+    "gt_status": {
+      "NON_CONFORME": 1863,
+      "INCONNU": 20,
+      "CONFORME": 19
+    },
+    "persons_with_gloves": 245
+  },
+  "rules": {
+    "head_in_person_ioa": 0.7,
+    "helmet_on_head": 0.5,
+    "head_zone_up": 0.6,
+    "head_zone_side": 0.25,
+    "vest_in_person_ioa": 0.6,
+    "vest_ambiguous_ioa": 0.2,
+    "min_person_height_px": 48,
+    "max_side_px": 1280
+  }
+}

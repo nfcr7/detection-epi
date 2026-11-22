@@ -1,0 +1,23 @@
+{
+  "rates": {
+    "head_in_person": 0.9572784810126582,
+    "helmet_on_head": 0.946236559139785,
+    "vest_in_person": 0.925
+  },
+  "counts": {
+    "head_in_person": [
+      1210,
+      1264
+    ],
+    "helmet_on_head": [
+      88,
+      93
+    ],
+    "vest_in_person": [
+      37,
+      40
+    ]
+  },
+  "mapping_ok": true,
+  "n_images": 800
+}
